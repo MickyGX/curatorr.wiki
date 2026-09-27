@@ -11,7 +11,7 @@ Curatorr uses Plex for:
 - smart playlist creation and updates
 - live playback webhooks when playback source is set to `Plex`
 - optional Tautulli live playback or gap-fill support
-- Plex-only generated playlist integrations like Last.fm stations, ListenBrainz playlist suggestions, and Daily Mix
+- Plex-only generated playlist integrations like Last.fm stations, ListenBrainz playlist suggestions, Daily Mix, Curatorr rotating playlists, sonic ordering, and loudness-aware sequencing
 
 ### Plex setup
 
@@ -110,6 +110,39 @@ Tautulli imports now respect the selected Plex music libraries:
 
 Tautulli is Plex-only. It is not used on Jellyfin or Emby installs.
 
+## Music Assistant
+
+Curatorr can count listening on [Music Assistant](https://www.music-assistant.io/) players towards stats, skips and smart playlists. Music Assistant is an additional play source: plays are recorded alongside your primary Plex, Jellyfin or Emby source, not instead of it.
+
+Available from **v0.1.100**. See the dedicated [Music Assistant guide](Music-Assistant) for screenshots, listener mapping, Now Playing, status counters, and troubleshooting.
+
+Requirements:
+
+- Music Assistant 2.7 or newer (2.7 added the authentication Curatorr uses)
+- Music Assistant must include the same Plex, Jellyfin or Emby server that Curatorr uses as its primary source
+
+### Music Assistant setup
+
+1. In Music Assistant, open `Settings -> Profile -> Long-lived access tokens` and create a token. Sign in as an admin, so Curatorr can list Music Assistant users.
+2. In Curatorr, open `Settings -> Music Assistant`.
+3. Enter the server URL, for example `http://192.168.1.10:8095`. If Music Assistant runs as a Home Assistant app, use the host address with port `8095`, not the Home Assistant sidebar link.
+4. Paste the token and select `Test connection`.
+5. Pick the Music Assistant provider that serves your Curatorr library.
+6. Map each Music Assistant user to a Curatorr listener. Unmapped users are ignored.
+7. Optionally choose a listener for plays with no Music Assistant user, such as playback started by a Home Assistant automation.
+8. Turn on `Track plays from Music Assistant` and save.
+
+### How Music Assistant plays are counted
+
+- A play is recorded when a track finishes, is skipped, or is stopped. The usual skip threshold applies.
+- Pausing and resuming a track keeps it as one play. A skip is confirmed about a minute after playback stops, so a short pause isn't counted as a skip.
+- Tracks are matched to your library through the Music Assistant provider, then by MusicBrainz recording ID, then by artist and title.
+- Unmatched tracks can still count towards the artist, but do not add a library track. A streaming-provider track can match an existing local recording through its metadata.
+- Music Assistant's Plex streams do not normally appear as Plex/Tautulli playback sessions. Keep your primary source configured as before.
+- The settings page shows token expiry. Renew the token before that date; the tested MA 2.10 setup issues one-year tokens.
+- Now Playing falls back to the listener's MA queue when there is no matching primary media-server session.
+- Curatorr continues exporting playlists to the primary media server; Plex playlists are available in MA through its Plex provider.
+
 ## Last.fm
 
 Last.fm is optional and is used in two separate ways.
@@ -131,20 +164,90 @@ Configured in `User Profile`.
 Users can set:
 
 - Last.fm username
-- station playlist types
-- Loved tracks playlist
-- Top Tracks playlist and period
 - full-history backfill controls
 
+For playlists, use **Playlists → Import playlist → Last.fm** to choose Recommended, Mix, Library, Neighbours, Loved, or Top Tracks and its period. See [Playlist Imports](Playlist-Imports). These playlist selections are separate from Last.fm history sync.
+
 Last.fm history sync is not a replacement for webhook playback tracking. It is best used as historical backfill or as a supplement.
+
+## Spotify
+
+Spotify is optional and user-specific.
+
+Current support is for:
+
+- connecting a Spotify account from `User Profile`
+- browsing owned Spotify playlists
+- importing Spotify playlists into Curatorr as managed custom playlists
+- refreshing imported Spotify playlists against the current library
+
+Important restrictions:
+
+- The connected-account Spotify tab is intended for playlists owned by the connected Spotify user and is the most reliable import path for larger playlists.
+- Shared or public Spotify playlist URLs from the `URL` tab rely on Spotify's public web pages, not full authenticated playlist access, so Spotify may expose only part of the playlist to Curatorr.
+- If a shared/public playlist does not show all expected tracks, copy its contents into a new playlist you own in Spotify, then import that owned playlist from the Spotify tab instead of the URL tab.
+
+**Spotify Premium requirements:**
+
+- Importing personal/private Spotify playlists via the connected-account tab requires **Spotify Premium** on the connecting user's account.
+- Public playlist import via the `URL` tab does **not** require Premium.
+- The Spotify account used to create the Developer App (`SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET`) must also have an active Premium subscription — this is a Spotify platform restriction for apps in Development mode. If you see the error `Active premium subscription required for the owner of the app`, the fix is on the Developer App owner's account, not the Curatorr user account.
+
+Spotify requires app-level credentials on the Curatorr container:
+
+- `SPOTIFY_CLIENT_ID`
+- `SPOTIFY_CLIENT_SECRET`
+
+### Spotify app setup
+
+1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
+2. Sign in with a Spotify account.
+3. Click `Create app`.
+4. Give it a name and description, then select `Web API`.
+5. Open the app settings.
+6. Add a redirect URI that matches your Curatorr base URL.
+7. Save the app settings.
+8. Copy the `Client ID` into `SPOTIFY_CLIENT_ID`.
+9. Click `View client secret` and copy that value into `SPOTIFY_CLIENT_SECRET`.
+
+The Spotify developer app must also include a redirect URI that matches your Curatorr base
+URL, for example:
+
+- `http://localhost:7676/user-settings/spotify/callback`
+- `https://curatorr.example.com/user-settings/spotify/callback`
+
+These credentials identify the Curatorr app, not a single Spotify account. Each Curatorr
+user still connects their own Spotify account separately through OAuth.
+
+## YouTube
+
+YouTube playlist URL import is optional and server-level.
+
+Current support is for:
+
+- previewing public YouTube playlists from the Playlists page URL import tab
+- importing matched tracks from public YouTube playlists into Curatorr as managed custom playlists
+- refreshing imported YouTube playlists against the current library
+
+YouTube requires a container-level API key:
+
+- `YOUTUBE_API_KEY`
+
+### YouTube API setup
+
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
+2. Create or select a project.
+3. Enable `YouTube Data API v3`.
+4. Create an API key credential.
+5. Put that key into `YOUTUBE_API_KEY` on the Curatorr container.
+
+Unlike Spotify, YouTube playlist URL import does not require each Curatorr user to connect a personal YouTube account. It works against public playlist metadata exposed by the YouTube Data API.
 
 ## ListenBrainz
 
 ListenBrainz is optional and user-specific.
 
-Configured in `User Profile`.
-
-Current support is for playlist suggestions synced into Plex:
+Set the account username and optional token in `User Profile`, then choose playlist suggestions from **Playlists → Import playlist → ListenBrainz** on supported Plex installs:
 
 - Daily Jams
 - Weekly Jams
@@ -155,6 +258,67 @@ Matching prefers MusicBrainz recording MBIDs when ListenBrainz provides them, an
 Logging is available under the `ListenBrainz` filter in the Curatorr log view.
 
 ListenBrainz playlist sync is currently Plex-only.
+
+## Track analysis import
+
+Track analysis is optional.
+
+Curatorr can enrich tracks with:
+
+- BPM
+- musical key
+- Camelot key
+- energy
+- danceability
+
+Curatorr supports two analysis paths from `Settings -> General -> Track Analysis Import`:
+
+- `Analyzer sidecar`
+- `Custom command`
+
+The recommended Docker deployment is the sidecar. It keeps Python audio-analysis dependencies out of the main app container while letting Curatorr run analysis automatically through `Track Analysis Pipeline`.
+
+Minimal same-stack example:
+
+```yaml
+  curatorr_analyzer:
+    image: mickygx/curatorr-analyzer:latest
+    container_name: curatorr_analyzer
+    depends_on:
+      - curatorr
+    environment:
+      - PORT=8765
+    volumes:
+      - ./data:/app/data
+      # Mount your music library at the same absolute path Plex reports for track files.
+      # - /path/to/music:/media/music:ro
+    network_mode: "service:curatorr"
+    restart: unless-stopped
+```
+
+Sidecar mode should normally use:
+
+- `Analyzer sidecar URL`: `http://127.0.0.1:8765`
+- `Feature manifest path`: `/app/data/track-features.json`
+- `Analyzer results path`: `/app/data/track-features.results.json`
+
+Curatorr also ships with an export helper so external analyzers can work from Curatorr's library data:
+
+```bash
+npm run features:export-template
+```
+
+Important behavior:
+
+- BPM/key-driven presets and numeric feature filters ignore tracks that do not have the required analysis data yet.
+- `Track Analysis Pipeline` runs in chunks and imports results as chunks complete.
+- If a run is interrupted, the next run starts again from chunk `1` of the remaining missing-track set, not from the whole library.
+
+Full workflow details are documented in [Track Analysis](Track-Analysis).
+
+## M3U and M3U8
+
+Upload a playlist file from **Playlists → Import playlist → M3U**. Curatorr matches file paths and metadata to the local library, retains missing entries, and stores the uploaded source for later refresh. Daily, weekly, and monthly auto-refresh are available from v0.1.98. See [Playlist Imports](Playlist-Imports).
 
 ## Lidarr
 
@@ -180,3 +344,4 @@ The main Plex-only gaps at the moment are:
 - Daily Mix sync
 - Last.fm station playlists
 - ListenBrainz playlist suggestion sync
+- Sonic ordering and loudness-aware sequencing

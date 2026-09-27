@@ -16,6 +16,23 @@ Curatorr is configured through container environment variables and the Settings 
 | `COOKIE_SECURE` | No | Mark cookies as secure when serving over HTTPS only. |
 | `EMBED_ALLOWED_ORIGINS` | No | Comma-separated list of origins allowed to embed Curatorr in an iframe. |
 | `LOCAL_AUTH_MIN_PASSWORD` | No | Minimum password length for local Curatorr accounts. Default: `12` |
+| `SPOTIFY_CLIENT_ID` | No | Spotify app client ID used for Spotify playlist import and refresh. |
+| `SPOTIFY_CLIENT_SECRET` | No | Spotify app client secret used for Spotify playlist import and refresh. |
+| `YOUTUBE_API_KEY` | No | YouTube Data API v3 key used for public YouTube playlist URL import. |
+
+For Spotify:
+
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
+2. Add a redirect URI that matches your Curatorr base URL, for example `http://localhost:7676/user-settings/spotify/callback`.
+3. Put the app `Client ID` into `SPOTIFY_CLIENT_ID`.
+4. Put the app `Client Secret` into `SPOTIFY_CLIENT_SECRET`.
+
+For YouTube:
+
+1. Create or select a project in the [Google Cloud Console](https://console.cloud.google.com/).
+2. Enable the `YouTube Data API v3` for that project.
+3. Create an API key credential.
+4. Put the API key into `YOUTUBE_API_KEY`.
 
 ## Settings UI
 
@@ -81,13 +98,25 @@ Tautulli is only relevant for Plex installs.
 - weekly quotas per role
 - automatic add quotas
 
-### Smart Playlist Rules
+### Music Assistant
+
+- optional additional play tracking, independent of the primary playback-source selector
+- direct MA server URL and saved long-lived token
+- connection test, library provider selection, and MA-user-to-Curatorr-listener mappings
+- optional default listener for events with no MA user
+- live connection status, play/match counters, and token expiry
+
+This tab requires an actual admin account. No extra container variable is required. See [Music Assistant](Music-Assistant) for setup and troubleshooting.
+
+### Playlists
 
 - default preset for new users
 - Curatorr tier thresholds and weights
 - song skip limit
 - Crescive and Curative starting-position rules
 - addition and subtraction rules
+
+The Playlists tab contains the shared defaults and system-playlist configuration. Personal, blended, and global rule-based playlists are built from the main [Playlists page](Smart-Playlists).
 
 ### Discovery
 
@@ -103,13 +132,15 @@ Tautulli is only relevant for Plex installs.
 ### Logs
 
 - filter by app/component
-- inspect Recent, Plex, Tautulli, Lidarr, Last.fm, ListenBrainz, and Settings activity
+- inspect playback, `music-assistant`, Lidarr, Last.fm, ListenBrainz, analyzer, and Settings activity
 
 ### Jobs
 
 - enable or disable background jobs
 - adjust intervals
 - run jobs manually
+
+Use **Artist Pipeline Rebuild** to refresh recommendations, **Master Track Cache Refresh** after library changes, and **Track Analysis Pipeline** for audio enrichment. These jobs have different purposes; playlist rebuild/refresh depends on the library cache already being current.
 
 ### Themes
 
@@ -119,9 +150,10 @@ Tautulli is only relevant for Plex installs.
 
 Each user also has `User Profile` settings for:
 
-- Last.fm username and playlist options
+- Spotify account connection for playlist import
+- Last.fm username (playlist sources are selected from the import dialog)
 - Last.fm full-history backfill controls
-- ListenBrainz username, token, and playlist options
+- ListenBrainz username and token (playlist suggestions are selected from the import dialog)
 - personal theme selection
 - artist include/exclude lists
 
@@ -133,4 +165,4 @@ Curatorr stores runtime data in `DATA_DIR`, including:
 - logs
 - generated secrets and runtime metadata
 
-Back up `DATA_DIR` regularly if you want to preserve history and stats.
+Back up `DATA_DIR` and the file at `CONFIG_PATH` to preserve history, imported M3U source content, artwork, integration settings, and listener mappings. Keep configuration backups private because they contain credentials.
