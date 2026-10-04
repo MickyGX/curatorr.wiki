@@ -8,7 +8,7 @@ Curatorr builds and maintains playlists in your connected media server from your
 
 Select a playlist card to view its tracks. The filter menu separates playlist categories such as personal, global, system, imported, and external. Cards show track counts, missing-source counts where relevant, update times, and refresh schedules.
 
-Use a card's **View**, **Edit**, or options menu for the actions available to that playlist type. These can include rebuilding, refreshing an import, renaming, enabling/disabling, and artwork controls. System playlist name overrides change the exported title; clearing the override restores the generated name.
+Use a card's **View**, **Edit**, or options menu for the actions available to that playlist type. These can include rebuilding, refreshing an import, renaming, enabling/disabling, artwork controls, and **Export backup** or **Export M3U**. See [Playlist Backup and Restore](Playlist-Backup). System playlist name overrides change the exported title; clearing the override restores the generated name.
 
 ## Track tiers and artist scores
 
@@ -31,6 +31,8 @@ Select **Create smart playlist**. The wizard has four steps for regular users an
 3. **Output rules:** set artist/album/total track caps, sort order, popularity filters, and duplicate handling.
 4. **Library scope & cleanup** (admin only): refine library/path scope and advanced cleanup rules.
 5. **Finish & create:** review the selection, name it, choose a rebuild schedule and supported artwork handling, then create it. For non-admin users, this is step four.
+
+Content filters also include **Last played** (played within / not played within N days, or never played) and **Play count** (at least / at most N plays, counted from the listener's Curatorr play history). Combined with a play count sort and a total track cap, these can recreate "rediscover old favourites" style playlists.
 
 The preview distinguishes the **Eligible pool** from the **Final playlist** after output limits and cleanup. If the result is unexpectedly small, check active filters, analysis coverage, caps, and deduplication rules.
 
@@ -62,7 +64,7 @@ For Plex, artwork handling supports **Auto-generated**, **Preserve existing artw
 
 ## Imported playlists
 
-Use **Import playlist** to browse Plex playlists/collections, connected Spotify playlists, supported URLs, M3U/M3U8 files, Last.fm sources, or ListenBrainz suggestions. Available tabs depend on your primary server and configured accounts.
+Use **Import playlist** to browse Plex playlists/collections, connected Spotify or TIDAL playlists, supported URLs, M3U/M3U8 files, Last.fm sources, or ListenBrainz suggestions. Available tabs depend on your primary server and configured accounts.
 
 Imports retain their source and missing tracks, support manual refresh, and can rematch as your library grows. See [Playlist Imports](Playlist-Imports) for the complete workflow and source restrictions.
 

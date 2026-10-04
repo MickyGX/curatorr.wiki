@@ -18,7 +18,11 @@ Curatorr is configured through container environment variables and the Settings 
 | `LOCAL_AUTH_MIN_PASSWORD` | No | Minimum password length for local Curatorr accounts. Default: `12` |
 | `SPOTIFY_CLIENT_ID` | No | Spotify app client ID used for Spotify playlist import and refresh. |
 | `SPOTIFY_CLIENT_SECRET` | No | Spotify app client secret used for Spotify playlist import and refresh. |
+| `TIDAL_CLIENT_ID` | No | TIDAL app client ID used for TIDAL playlist import and refresh. |
+| `TIDAL_CLIENT_SECRET` | No | TIDAL app client secret used for TIDAL playlist import and refresh. |
+| `TIDAL_COUNTRY_CODE` | No | Two-letter catalog region for public TIDAL playlist links read without a connected account. Default: `US` |
 | `YOUTUBE_API_KEY` | No | YouTube Data API v3 key used for public YouTube playlist URL import. |
+| `PLAYLIST_BACKUP_BODY_LIMIT` | No | Largest playlist backup file accepted for restore. Default: `64mb` |
 
 For Spotify:
 
@@ -26,6 +30,13 @@ For Spotify:
 2. Add a redirect URI that matches your Curatorr base URL, for example `http://localhost:7676/user-settings/spotify/callback`.
 3. Put the app `Client ID` into `SPOTIFY_CLIENT_ID`.
 4. Put the app `Client Secret` into `SPOTIFY_CLIENT_SECRET`.
+
+For TIDAL:
+
+1. Create an app in the [TIDAL Developer Dashboard](https://developer.tidal.com/dashboard) with the `playlists.read` and `user.read` scopes.
+2. Add a redirect URI that matches your Curatorr base URL, for example `http://localhost:7676/user-settings/tidal/callback`.
+3. Put the app `Client ID` into `TIDAL_CLIENT_ID`.
+4. Put the app `Client Secret` into `TIDAL_CLIENT_SECRET`.
 
 For YouTube:
 
@@ -115,6 +126,7 @@ This tab requires an actual admin account. No extra container variable is requir
 - song skip limit
 - Crescive and Curative starting-position rules
 - addition and subtraction rules
+- playlist watch folder: folder path, owner, global sharing, and removal of playlists whose file is deleted (admins only; see [Playlist Imports](Playlist-Imports#watch-folder))
 
 The Playlists tab contains the shared defaults and system-playlist configuration. Personal, blended, and global rule-based playlists are built from the main [Playlists page](Smart-Playlists).
 
@@ -140,6 +152,8 @@ The Playlists tab contains the shared defaults and system-playlist configuration
 - adjust intervals
 - run jobs manually
 
+**Playlist Watch Folder** scans the configured folder for new and changed playlist files. It does nothing until the watch folder is turned on in the Playlists tab.
+
 Use **Artist Pipeline Rebuild** to refresh recommendations, **Master Track Cache Refresh** after library changes, and **Track Analysis Pipeline** for audio enrichment. These jobs have different purposes; playlist rebuild/refresh depends on the library cache already being current.
 
 ### Themes
@@ -151,6 +165,7 @@ Use **Artist Pipeline Rebuild** to refresh recommendations, **Master Track Cache
 Each user also has `User Profile` settings for:
 
 - Spotify account connection for playlist import
+- TIDAL account connection for playlist import
 - Last.fm username (playlist sources are selected from the import dialog)
 - Last.fm full-history backfill controls
 - ListenBrainz username and token (playlist suggestions are selected from the import dialog)
@@ -166,3 +181,5 @@ Curatorr stores runtime data in `DATA_DIR`, including:
 - generated secrets and runtime metadata
 
 Back up `DATA_DIR` and the file at `CONFIG_PATH` to preserve history, imported M3U source content, artwork, integration settings, and listener mappings. Keep configuration backups private because they contain credentials.
+
+For playlists alone, **Playlists → Back up and restore playlists** downloads a portable backup file that can rebuild them on a reinstalled or new media server. See [Playlist Backup and Restore](Playlist-Backup).

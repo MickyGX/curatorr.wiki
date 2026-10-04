@@ -13,6 +13,7 @@
 - [Discover and Artist Pipeline](Discover)
 - [Smart Playlists](Smart-Playlists)
 - [Playlist Imports](Playlist-Imports)
+- [Playlist Backup and Restore](Playlist-Backup)
 - [History](History)
 - [Tracks](Tracks)
 - [Blend](Blend)
