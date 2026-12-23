@@ -1,12 +1,18 @@
 # Curatorr Wiki
 
-Curatorr is a self-hosted Plex, Jellyfin, and Emby companion for playback tracking, smart playlists, artist discovery, and optional Lidarr automation.
+Curatorr is a self-hosted Plex, Jellyfin, Emby and Navidrome companion for playback tracking, smart playlists, artist discovery, and optional Lidarr automation.
 
 Use this wiki as the operational source of truth for setup, playback sources, integrations, and day-to-day administration.
 
-This guide and its screenshots were refreshed against **v0.1.100**. The new [Music Assistant integration](Music-Assistant) records listening from MA players alongside your primary server.
+Stable is **0.1.123**. The page guides below describe the stable interface unless labelled 1.0. Older stable screenshots were captured against v0.1.100. [Music Assistant](Music-Assistant) can record listening alongside your primary server.
 
-## Preview
+## Public 1.0 preview
+
+The refreshed interface and Plex Listening Room are available through a separate preview image. Start with the [preview guide](1.0-Preview), [installation/migration/rollback](1.0-Preview-Migration), [screenshots](1.0-Preview-Screenshots) and [player guide](Listening-Room). Stable latest remains on 0.1.123.
+
+![1.0 preview Overview](media/1.0-preview/01-overview.png)
+
+## Stable interface screenshots
 
 ### Overview
 
@@ -42,6 +48,7 @@ This guide and its screenshots were refreshed against **v0.1.100**. The new [Mus
 - [Listening Report](Listening-Report)
 - [Playlist Imports](Playlist-Imports)
 - [Playlist Backup and Restore](Playlist-Backup)
+- [Full Installation Backup and Restore](Installation-Backup)
 - [Music Assistant](Music-Assistant)
 - [Track Analysis](Track-Analysis)
 - [History](History)

@@ -2,6 +2,10 @@
 
 - [Home](Home)
 - [Quick Start](Quick-Start)
+- [1.0 Preview: features and sources](1.0-Preview)
+- [1.0 Installation, migration and rollback](1.0-Preview-Migration)
+- [1.0 Screenshots](1.0-Preview-Screenshots)
+- [1.0 Listening Room](Listening-Room)
 - [Configuration](Configuration)
 - [Authentication and Roles](Authentication-and-Roles)
 - [Integrations](Integrations)
@@ -14,6 +18,7 @@
 - [Smart Playlists](Smart-Playlists)
 - [Playlist Imports](Playlist-Imports)
 - [Playlist Backup and Restore](Playlist-Backup)
+- [Full Installation Backup and Restore](Installation-Backup)
 - [History](History)
 - [Tracks](Tracks)
 - [Blend](Blend)
